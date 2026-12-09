@@ -1066,13 +1066,60 @@ def odczytaj_status(ip, port):
     return bajt, opisz_status(bajt)
 
 
-def diagnostyka(ip, port):
-    """Status, model, pamiec, strona kodowa, przebieg glowicy, RTC."""
+def _zbierz(gniazdo, czas, limit=4096):
+    """Zbiera wszystko, co przyjdzie w zadanym czasie, konczac na CR lub SUB."""
+    koniec = time.monotonic() + czas
+    dane = b""
+    while len(dane) < limit:
+        zostalo = koniec - time.monotonic()
+        if zostalo <= 0:
+            break
+        gniazdo.settimeout(zostalo)
+        try:
+            fragment = gniazdo.recv(limit - len(dane))
+        except OSError:
+            break
+        if not fragment:
+            break
+        dane += fragment
+        if dane.endswith((b"\r", b"\x1a")):
+            break
+    return dane
+
+
+def pokaz_bajty(dane, maks=48):
+    """Bajty jako tekst ASCII i szesnastkowo, do wyswietlenia w diagnostyce."""
+    if not dane:
+        return "brak"
+    kawalek = dane[:maks]
+    tekst = "".join(chr(b) if 32 <= b < 127 else "." for b in kawalek)
+    szesnastkowo = " ".join("{0:02X}".format(b) for b in kawalek)
+    reszta = " (+{0} B)".format(len(dane) - maks) if len(dane) > maks else ""
+    return "{0}  [{1}]{2}".format(tekst, szesnastkowo, reszta)
+
+
+def diagnostyka(ip, port, czekaj=5.0):
+    """
+    Status, model, pamiec, strona kodowa, przebieg glowicy, RTC.
+
+    Na kazde zapytanie czeka do `czekaj` sekund i pokazuje surowe bajty,
+    a na poczatku to, co zalegalo w buforze modulu sieciowego, zeby bylo
+    widac, czy drukarka odpowiada z opoznieniem, czy wcale.
+    """
     wynik = {}
     with _BLOKADA_DRUKARKI:
         with socket.create_connection((ip, int(port)), timeout=TIMEOUT) as gniazdo:
-            bajt = _status_z_gniazda(gniazdo)
-            wynik["Status"] = ", ".join(opisz_status(bajt)) if bajt is not None else "nie obsluguje zapytania"
+            wynik["Zalegle w buforze"] = pokaz_bajty(_zbierz(gniazdo, 1.0, limit=65536))
+
+            gniazdo.sendall(b"\x1b!?")
+            surowy = _zbierz(gniazdo, min(czekaj, 3.0))
+            if len(surowy) == 1:
+                wynik["Status"] = ", ".join(opisz_status(surowy[0]))
+            elif surowy:
+                wynik["Status"] = "tekst zamiast statusu: " + pokaz_bajty(surowy)
+            else:
+                wynik["Status"] = "brak odpowiedzi w {0:g} s".format(min(czekaj, 3.0))
+
             for polecenie, etykieta, obrobka in (
                 (b"~!T", "Model", lambda b: b.decode("ascii", "replace").strip()),
                 (b"~!A", "Wolna pamiec", lambda b: b.decode("ascii", "replace").strip() + " B"),
@@ -1080,11 +1127,19 @@ def diagnostyka(ip, port):
                 (b"~!@", "Przebieg glowicy", lambda b: b.decode("ascii", "replace").strip() + " m"),
                 (b"~!C", "Zegar RTC", lambda b: "obecny" if b[:1] == b"1" else "brak"),
             ):
-                surowy = zapytaj(gniazdo, polecenie)
+                start = time.monotonic()
+                gniazdo.sendall(polecenie)
+                surowy = _zbierz(gniazdo, czekaj)
+                if not surowy:
+                    wynik[etykieta] = "brak odpowiedzi w {0:g} s".format(czekaj)
+                    continue
                 try:
-                    wynik[etykieta] = obrobka(surowy) if surowy else "brak odpowiedzi"
+                    wynik[etykieta] = obrobka(surowy)
                 except Exception:
                     wynik[etykieta] = repr(surowy)
+                wynik[etykieta + " (bajty)"] = "{0}, po {1:.1f} s".format(
+                    pokaz_bajty(surowy), time.monotonic() - start
+                )
     return wynik
 
 
