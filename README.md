@@ -36,7 +36,18 @@ W opcjach integracji ustaw adres, np. `https://github.com/kyrk55/etykieciarka-ha
 
 ## Czcionki
 
-Lista czcionek pochodzi z systemu w kontenerze i z katalogu `config/etykieciarka/czcionki`. Własny plik `.ttf`/`.otf` wgrasz przyciskiem **Wgraj czcionkę** przy elemencie tekstowym (wymaga konta administratora). Odmiany pogrubione i kursywa są brane z plików o pasującej nazwie (`arialbd`, `DejaVuSans-Bold` itd.), a gdy ich nie ma, są odtwarzane programowo.
+Kontener Home Assistanta nie ma czcionek Windows ani nawet zwykłych czcionek systemowych. Przy pierwszym uruchomieniu integracja sama pobiera do `config/etykieciarka/czcionki/pobrane` darmowe kroje (licencja OFL) o takich samych wymiarach jak czcionki Windows i podstawia je pod ich nazwy:
+
+| W szablonie | Podstawiany krój |
+|---|---|
+| `calibri`, `calibrib`, `calibrii`, `calibriz` | Carlito |
+| `arial`, `arialbd`, `ariali`, `arialbi` | Arimo |
+| `times`, `timesbd`, `timesi`, `timesbi` | Tinos |
+| `cour`, `courbd`, `couri`, `courbi` | Cousine |
+
+Pliki są pobierane z repozytorium Google Fonts (przypięty commit, połączenie HTTPS) i sprawdzane sumą SHA-256. Dzięki temu szablony zrobione w programie na PC mają w HA polskie znaki i ten sam układ.
+
+Żeby mieć krój identyczny co do piksela, wgraj oryginalny plik (np. `calibri.ttf` i `calibrib.ttf` z `C:\Windows\Fonts`) przyciskiem **Wgraj czcionkę** przy elemencie tekstowym. Wgrany plik ma pierwszeństwo przed zamiennikiem. Wymaga to konta administratora. Pozostałe kroje wgrywa się tak samo.
 
 ## Usługi
 

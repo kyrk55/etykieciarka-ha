@@ -15,7 +15,7 @@ from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 
-from . import github, rdzen
+from . import czcionki, github, rdzen
 from .const import DOMAIN, KATALOG_CZCIONEK, OPT_GITHUB_TOKEN, OPT_GITHUB_URL, WERSJA
 
 LIMIT_OBRAZOW = 300
@@ -129,7 +129,7 @@ def _stan_poczatkowy(hass: HomeAssistant) -> dict:
 @websocket_api.websocket_command({vol.Required("type"): "etykieciarka/start"})
 @websocket_api.async_response
 async def ws_start(hass, connection, msg):
-    await hass.async_add_executor_job(rdzen.lista_czcionek)
+    await czcionki.async_czekaj(hass)
     connection.send_result(msg["id"], _stan_poczatkowy(hass))
 
 
@@ -196,6 +196,7 @@ async def ws_podglad(hass, connection, msg):
             "komendy": komendy,
         }
 
+    await czcionki.async_czekaj(hass)
     try:
         szablon = rdzen.normalizuj_szablon(rozwin_obrazy(hass, msg["szablon"]))
         wynik = await hass.async_add_executor_job(licz, szablon)
