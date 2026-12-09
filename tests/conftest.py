@@ -21,6 +21,7 @@ class UdawanaDrukarka:
         self.odebrane = bytearray()
         self.dziala = True
         self.status = True
+        self.smieci = b""
         threading.Thread(target=self._petla, daemon=True, name="waitpid-drukarka").start()
 
     def _petla(self):
@@ -33,6 +34,9 @@ class UdawanaDrukarka:
 
     def _obsluz(self, polaczenie):
         with polaczenie:
+            if self.smieci:
+                # stary tekst z bufora modulu sieciowego, oddawany nowemu klientowi
+                polaczenie.sendall(self.smieci)
             while True:
                 try:
                     dane = polaczenie.recv(65536)

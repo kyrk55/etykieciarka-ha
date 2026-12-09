@@ -9,5 +9,5 @@
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/kyrk55/etykieciarka-ha/issues",
   "requirements": ["qrcode>=7.4"],
-  "version": "1.0.2"
+  "version": "1.0.3"
 }
