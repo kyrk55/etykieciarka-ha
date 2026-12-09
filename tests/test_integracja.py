@@ -48,6 +48,12 @@ async def test_calosc(hass: HomeAssistant, hass_ws_client, drukarka):
     await hass.services.async_call("homeassistant", "update_entity", {"entity_id": "sensor.testowa_status"}, blocking=True)
     assert hass.states.get("sensor.testowa_status").state == "dostępna"
     assert hass.states.get("sensor.testowa_status").attributes["status_obslugiwany"] is False
+
+    # zalegly tekst w buforze drukarki nie moze byc brany za status
+    drukarka.smieci = b"XD81-model\r"
+    await hass.services.async_call("homeassistant", "update_entity", {"entity_id": "sensor.testowa_status"}, blocking=True)
+    assert hass.states.get("sensor.testowa_status").state == "dostępna"
+    drukarka.smieci = b""
     drukarka.status = True
 
     klient = await hass_ws_client(hass)

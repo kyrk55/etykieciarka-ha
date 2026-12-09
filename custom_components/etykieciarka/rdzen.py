@@ -997,7 +997,30 @@ def opisz_status(bajt):
     return [BITY_STATUSU[i] for i in range(8) if bajt & (1 << i)] or ["kod 0x{0:02X}".format(bajt)]
 
 
+def oproznij(gniazdo, czas=0.3, limit=65536):
+    """
+    Odczytuje i odrzuca dane czekajace w gniezdzie.
+
+    Moduly sieciowe czesci drukarek trzymaja odpowiedzi, ktore przyszly po
+    zamknieciu poprzedniego polaczenia, i oddaja je nastepnemu klientowi.
+    Bez oproznienia taki stary tekst bylby brany za odpowiedz na nowe
+    zapytanie. Zwraca liczbe odrzuconych bajtow.
+    """
+    odrzucone = 0
+    gniazdo.settimeout(czas)
+    try:
+        while odrzucone < limit:
+            fragment = gniazdo.recv(4096)
+            if not fragment:
+                break
+            odrzucone += len(fragment)
+    except OSError:
+        pass
+    return odrzucone
+
+
 def zapytaj(gniazdo, polecenie, limit=64, czekaj=1.5):
+    oproznij(gniazdo)
     gniazdo.settimeout(czekaj)
     try:
         gniazdo.sendall(polecenie)
@@ -1017,14 +1040,30 @@ def zapytaj(gniazdo, polecenie, limit=64, czekaj=1.5):
     return odpowiedz
 
 
+def _status_z_gniazda(gniazdo):
+    """
+    Wysyla <ESC>!? i zwraca bajt statusu albo None.
+
+    Prawidlowa odpowiedz to dokladnie jeden bajt. Jesli zaraz po nim
+    przychodza kolejne, to jest tekst (np. spozniona odpowiedz na inne
+    zapytanie), a nie status, wiec wynik jest odrzucany.
+    """
+    surowy = zapytaj(gniazdo, b"\x1b!?", limit=1, czekaj=2.0)
+    if not surowy:
+        return None
+    if oproznij(gniazdo, czas=0.3):
+        return None
+    return surowy[0]
+
+
 def odczytaj_status(ip, port):
     """Sam bajt statusu <ESC>!?. Zwraca (bajt albo None, lista opisow)."""
     with _BLOKADA_DRUKARKI:
         with socket.create_connection((ip, int(port)), timeout=TIMEOUT) as gniazdo:
-            surowy = zapytaj(gniazdo, b"\x1b!?", limit=1, czekaj=2.0)
-    if not surowy:
+            bajt = _status_z_gniazda(gniazdo)
+    if bajt is None:
         return None, ["brak odpowiedzi"]
-    return surowy[0], opisz_status(surowy[0])
+    return bajt, opisz_status(bajt)
 
 
 def diagnostyka(ip, port):
@@ -1032,8 +1071,8 @@ def diagnostyka(ip, port):
     wynik = {}
     with _BLOKADA_DRUKARKI:
         with socket.create_connection((ip, int(port)), timeout=TIMEOUT) as gniazdo:
-            surowy = zapytaj(gniazdo, b"\x1b!?", limit=1, czekaj=2.0)
-            wynik["Status"] = ", ".join(opisz_status(surowy[0])) if surowy else "brak odpowiedzi"
+            bajt = _status_z_gniazda(gniazdo)
+            wynik["Status"] = ", ".join(opisz_status(bajt)) if bajt is not None else "nie obsluguje zapytania"
             for polecenie, etykieta, obrobka in (
                 (b"~!T", "Model", lambda b: b.decode("ascii", "replace").strip()),
                 (b"~!A", "Wolna pamiec", lambda b: b.decode("ascii", "replace").strip() + " B"),
