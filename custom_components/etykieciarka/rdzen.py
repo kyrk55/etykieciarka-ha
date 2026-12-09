@@ -93,12 +93,12 @@ if os.name == "nt":  # pragma: no cover
     KATALOGI_SYSTEMOWE.append(os.path.join(os.environ.get("WINDIR", "C:\\Windows"), "Fonts"))
 
 PREFEROWANE = [
+    "Carlito-Regular",
+    "Arimo-Regular",
     "DejaVuSans",
-    "DejaVuSans-Bold",
     "LiberationSans-Regular",
-    "arial",
-    "arialbd",
     "calibri",
+    "arial",
     "segoeui",
     "tahoma",
     "verdana",
@@ -106,6 +106,51 @@ PREFEROWANE = [
 ]
 
 WBUDOWANA = "(wbudowana)"
+
+# Czcionki zastepcze o metryce zgodnej z czcionkami Windows, na licencji OFL,
+# pobierane z repozytorium Google Fonts przypietego do konkretnego commita.
+# Kazdy plik jest sprawdzany suma SHA-256 przed zapisem.
+ZRODLO_ZAMIENNIKOW = (
+    "https://raw.githubusercontent.com/google/fonts/1179807583d55291a13604e30b6affd988d08bb4/ofl/"
+)
+PLIKI_ZAMIENNIKOW = {
+    "Carlito-Regular.ttf": ("carlito/Carlito-Regular.ttf", "f6418f708baede9789daef5d458c0f53d2a888af9820e8062934e504fedc6595"),
+    "Carlito-Bold.ttf": ("carlito/Carlito-Bold.ttf", "bb5d20f79b82599ec72983597437373a80f2d2085fa91fc144fd74e876a594db"),
+    "Carlito-Italic.ttf": ("carlito/Carlito-Italic.ttf", "0b019225e58d702bfedcbd35c21696769f8ee115cb6343f84c2f240312450d1c"),
+    "Carlito-BoldItalic.ttf": ("carlito/Carlito-BoldItalic.ttf", "b32928186c119599e03ca6a1ffc680fdcb7fac95772f4b95d989cf6cd3861517"),
+    "Arimo[wght].ttf": ("arimo/Arimo%5Bwght%5D.ttf", "e43898b143ec826ac8cb4034816458a7047fbe0836558de2a1f8c6223ae3e0ca"),
+    "Arimo-Italic[wght].ttf": ("arimo/Arimo-Italic%5Bwght%5D.ttf", "a80fc54fd0233c1dfe298577c4d00f5ae81d5bb83510975e473c47e699b7f4ed"),
+    "Tinos-Regular.ttf": ("tinos/Tinos-Regular.ttf", "60a0e8ef0c04dd5dd69ffe91025fa2ae5836cbd35600a82ba031977557e2cb61"),
+    "Tinos-Bold.ttf": ("tinos/Tinos-Bold.ttf", "393269dbab8899f938db19783eca5eac92eb431f7ae0ab45b8349ca895f1a06b"),
+    "Tinos-Italic.ttf": ("tinos/Tinos-Italic.ttf", "5942266ed398b155d7dc23e36833e7ec6be988f2439bdbeb8ef1bede808eaa91"),
+    "Tinos-BoldItalic.ttf": ("tinos/Tinos-BoldItalic.ttf", "a5de79f0fe863ea0954757acb3d47b3ccd0a930ce3dd5b97230cd3866790a06e"),
+    "Cousine-Regular.ttf": ("cousine/Cousine-Regular.ttf", "1da22250675fc4c42fcf3a9736c44bc0570516105331443b663fd5cfbd1412fe"),
+    "Cousine-Bold.ttf": ("cousine/Cousine-Bold.ttf", "17c8a7245156d2253531c9e529474937b09d9f641c5ae7695c5e33f22822eef4"),
+    "Cousine-Italic.ttf": ("cousine/Cousine-Italic.ttf", "ea2a76ae3d0ece9cd59f0d30fdc08dd70e8f5f457beee5b0852a7b50c2286c7c"),
+    "Cousine-BoldItalic.ttf": ("cousine/Cousine-BoldItalic.ttf", "848e858726fee0ae27b754e4cd6a2755209bf1428a8c91f747696d58c33906c3"),
+}
+
+# Nazwa kroju -> (plik, waga osi wght dla czcionek zmiennych albo None)
+ZAMIENNIKI = {
+    "Arimo-Regular": ("Arimo[wght].ttf", 400),
+    "Arimo-Bold": ("Arimo[wght].ttf", 700),
+    "Arimo-Italic": ("Arimo-Italic[wght].ttf", 400),
+    "Arimo-BoldItalic": ("Arimo-Italic[wght].ttf", 700),
+}
+
+# Nazwy plikow i rodzin z Windows -> zamiennik o tej samej metryce
+ALIASY = {
+    "calibri": "Carlito-Regular", "calibrib": "Carlito-Bold",
+    "calibrii": "Carlito-Italic", "calibriz": "Carlito-BoldItalic",
+    "arial": "Arimo-Regular", "arialbd": "Arimo-Bold",
+    "ariali": "Arimo-Italic", "arialbi": "Arimo-BoldItalic",
+    "times": "Tinos-Regular", "timesbd": "Tinos-Bold",
+    "timesi": "Tinos-Italic", "timesbi": "Tinos-BoldItalic",
+    "times new roman": "Tinos-Regular",
+    "cour": "Cousine-Regular", "courbd": "Cousine-Bold",
+    "couri": "Cousine-Italic", "courbi": "Cousine-BoldItalic",
+    "courier new": "Cousine-Regular",
+}
 
 _CZCIONKI: dict[str, str] = {}
 _KATALOGI_DODATKOWE: list[str] = []
@@ -121,19 +166,94 @@ def ustaw_katalogi_czcionek(katalogi):
 
 def odswiez_czcionki():
     znalezione = {}
+    pliki_wg_nazwy = {}
     # dodatkowe pierwsze, zeby wgrana czcionka wygrywala z systemowa
     for katalog in list(_KATALOGI_DODATKOWE) + KATALOGI_SYSTEMOWE:
         if not os.path.isdir(katalog):
             continue
         for korzen, _k, pliki in os.walk(katalog):
-            for plik in pliki:
+            for plik in sorted(pliki):
                 if plik.lower().endswith((".ttf", ".otf")):
+                    sciezka = os.path.join(korzen, plik)
+                    pliki_wg_nazwy.setdefault(plik, sciezka)
                     nazwa = os.path.splitext(plik)[0]
-                    znalezione.setdefault(nazwa, os.path.join(korzen, plik))
+                    if "[" not in nazwa:
+                        znalezione.setdefault(nazwa, sciezka)
+
+    # odmiany czcionek zmiennych jako osobne kroje
+    for nazwa, (plik, waga) in ZAMIENNIKI.items():
+        if plik in pliki_wg_nazwy:
+            znalezione.setdefault(nazwa, "{0}#{1}".format(pliki_wg_nazwy[plik], waga))
+
+    # nazwy z Windows wskazuja zamiennik, chyba ze prawdziwy plik jest dostepny
+    for alias, cel in ALIASY.items():
+        if alias not in znalezione and cel in znalezione:
+            znalezione[alias] = znalezione[cel]
+
     with _BLOKADA_CZCIONEK:
         _CZCIONKI.clear()
         _CZCIONKI.update(znalezione)
     _PAMIEC_CZCIONEK.clear()
+
+
+def _sciezka_czcionki(nazwa):
+    """Sciezka kroju po nazwie, bez rozrozniania wielkosci liter."""
+    with _BLOKADA_CZCIONEK:
+        if nazwa in _CZCIONKI:
+            return _CZCIONKI[nazwa]
+        szukana = str(nazwa or "").strip().lower()
+        for klucz, sciezka in _CZCIONKI.items():
+            if klucz.lower() == szukana:
+                return sciezka
+    return None
+
+
+def _otworz_czcionke(sciezka, rozmiar_px):
+    plik, _, waga = sciezka.partition("#")
+    czcionka = ImageFont.truetype(plik, rozmiar_px)
+    if waga:
+        try:
+            czcionka.set_variation_by_axes([int(waga)])
+        except Exception:
+            pass
+    return czcionka
+
+
+def brakujace_zamienniki(katalog):
+    return [p for p in PLIKI_ZAMIENNIKOW if not os.path.isfile(os.path.join(katalog, p))]
+
+
+def pobierz_zamienniki(katalog, limit=60):
+    """
+    Pobiera brakujace czcionki zastepcze do katalogu.
+    Zwraca (pobrane, bledy). Plik z niezgodna suma SHA-256 jest odrzucany.
+    """
+    import urllib.request
+
+    os.makedirs(katalog, exist_ok=True)
+    pobrane, bledy = [], []
+    for plik in brakujace_zamienniki(katalog):
+        sciezka_zdalna, suma = PLIKI_ZAMIENNIKOW[plik]
+        try:
+            zapytanie = urllib.request.Request(
+                ZRODLO_ZAMIENNIKOW + sciezka_zdalna, headers={"User-Agent": "etykieciarka-ha"}
+            )
+            with urllib.request.urlopen(zapytanie, timeout=limit) as odpowiedz:
+                dane = odpowiedz.read(5 * 1024 * 1024)
+        except Exception as err:
+            bledy.append("{0}: {1}".format(plik, err))
+            continue
+        if hashlib.sha256(dane).hexdigest() != suma:
+            bledy.append("{0}: niezgodna suma kontrolna".format(plik))
+            continue
+        tymczasowy = os.path.join(katalog, plik + ".tmp")
+        with open(tymczasowy, "wb") as uchwyt:
+            uchwyt.write(dane)
+        os.replace(tymczasowy, os.path.join(katalog, plik))
+        pobrane.append(plik)
+    if pobrane:
+        odswiez_czcionki()
+    return pobrane, bledy
 
 
 def lista_czcionek():
@@ -160,13 +280,13 @@ def wczytaj_czcionke(nazwa, rozmiar_px):
         return _PAMIEC_CZCIONEK[klucz]
 
     czcionka = None
+    sciezka = _sciezka_czcionki(nazwa)
     with _BLOKADA_CZCIONEK:
-        sciezka = _CZCIONKI.get(nazwa)
         zapasowe = [_CZCIONKI[n] for n in PREFEROWANE if n in _CZCIONKI]
     kolejka = ([sciezka] if sciezka else []) + ([] if nazwa == WBUDOWANA else zapasowe)
     for kandydat in kolejka:
         try:
-            czcionka = ImageFont.truetype(kandydat, rozmiar_px)
+            czcionka = _otworz_czcionke(kandydat, rozmiar_px)
             break
         except Exception:
             continue
@@ -246,11 +366,9 @@ def wariant_czcionki(nazwa, pogrubienie, kursywa):
         if rdzen.endswith(koncowka) and len(rdzen) > len(koncowka):
             rdzen = rdzen[: -len(koncowka)]
             break
-    with _BLOKADA_CZCIONEK:
-        dostepne = set(_CZCIONKI)
     for przyrostek in PRZYROSTKI[(pogrubienie, kursywa)]:
         for podstawa in (nazwa, rdzen):
-            if podstawa + przyrostek in dostepne:
+            if _sciezka_czcionki(podstawa + przyrostek):
                 return podstawa + przyrostek, False, False
     return nazwa, pogrubienie, kursywa
 

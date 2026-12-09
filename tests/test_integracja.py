@@ -147,3 +147,27 @@ async def test_szukaj(hass: HomeAssistant, drukarka):
     )
     assert wynik["type"] == "create_entry"
     assert wynik["data"]["adres"] == "127.0.0.1"
+
+
+def test_zamienniki_czcionek(tmp_path):
+    """Nazwy czcionek Windows trafiaja na zamienniki o tej samej metryce."""
+    from custom_components.etykieciarka import rdzen
+
+    katalog = tmp_path / "pobrane"
+    katalog.mkdir()
+    zrodlo = rdzen._sciezka_czcionki("DejaVuSans") or rdzen._sciezka_czcionki("(wbudowana)")
+    if zrodlo is None:
+        import pytest
+
+        pytest.skip("brak czcionki testowej w systemie")
+    for plik in ("Carlito-Regular.ttf", "Carlito-Bold.ttf"):
+        (katalog / plik).write_bytes(open(zrodlo.partition("#")[0], "rb").read())
+    rdzen.ustaw_katalogi_czcionek([str(tmp_path)])
+    try:
+        assert rdzen._sciezka_czcionki("calibri").endswith("Carlito-Regular.ttf")
+        assert rdzen._sciezka_czcionki("Calibri").endswith("Carlito-Regular.ttf")
+        assert rdzen.wariant_czcionki("calibri", True, False) == ("calibrib", False, False)
+        assert "calibri" in rdzen.lista_czcionek()
+        assert rdzen.brakujace_zamienniki(str(katalog)) and "Carlito-Regular.ttf" not in rdzen.brakujace_zamienniki(str(katalog))
+    finally:
+        rdzen.ustaw_katalogi_czcionek([])
