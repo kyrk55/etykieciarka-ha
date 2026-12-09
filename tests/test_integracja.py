@@ -35,12 +35,20 @@ async def test_flow_zly_adres(hass: HomeAssistant, socket_enabled):
 
 async def test_calosc(hass: HomeAssistant, hass_ws_client, drukarka):
     assert await async_setup_component(hass, "http", {})
+    assert await async_setup_component(hass, "homeassistant", {})
     wpis = await _dodaj(hass, drukarka)
 
     stan = hass.states.get("sensor.testowa_status")
     assert stan is not None, [s.entity_id for s in hass.states.async_all()]
     assert stan.state == "gotowa do pracy"
     assert hass.states.get("button.testowa_kalibracja") is not None
+
+    # drukarka bez obslugi statusu po LAN: sensor pokazuje sama dostepnosc
+    drukarka.status = False
+    await hass.services.async_call("homeassistant", "update_entity", {"entity_id": "sensor.testowa_status"}, blocking=True)
+    assert hass.states.get("sensor.testowa_status").state == "dostępna"
+    assert hass.states.get("sensor.testowa_status").attributes["status_obslugiwany"] is False
+    drukarka.status = True
 
     klient = await hass_ws_client(hass)
 
