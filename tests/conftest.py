@@ -20,6 +20,7 @@ class UdawanaDrukarka:
         self.port = self.gniazdo.getsockname()[1]
         self.odebrane = bytearray()
         self.dziala = True
+        self.status = True
         threading.Thread(target=self._petla, daemon=True, name="waitpid-drukarka").start()
 
     def _petla(self):
@@ -40,7 +41,7 @@ class UdawanaDrukarka:
                 if not dane:
                     return
                 self.odebrane += dane
-                if b"\x1b!?" in dane:
+                if b"\x1b!?" in dane and self.status:
                     polaczenie.sendall(b"\x00")
                 if b"~!T" in dane:
                     polaczenie.sendall(b"XP-TEST\r")

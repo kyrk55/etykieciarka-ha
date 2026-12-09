@@ -68,14 +68,19 @@ class StatusDrukarki(CoordinatorEntity, SensorEntity):
 
     @property
     def native_value(self):
+        # Polaczenie udane, ale drukarka nie odsyla bajtu statusu (czesc
+        # firmware'ow nie obsluguje <ESC>!? po LAN): sama dostepnosc.
+        # Brak polaczenia konczy sie UpdateFailed, czyli encja niedostepna.
         dane = self.coordinator.data or {}
-        opisy = dane.get("opisy") or []
-        return ", ".join(opisy)[:255] if opisy else None
+        if dane.get("bajt") is None:
+            return "dostępna"
+        return ", ".join(dane.get("opisy") or [])[:255]
 
     @property
     def extra_state_attributes(self):
         dane = self.coordinator.data or {}
         return {
+            "status_obslugiwany": dane.get("bajt") is not None,
             "kod": dane.get("bajt"),
             "adres": self._drukarka.adres,
             "ip": dane.get("ip"),
