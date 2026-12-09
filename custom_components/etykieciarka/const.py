@@ -1,7 +1,7 @@
 """Stale integracji Etykieciarka."""
 
 DOMAIN = "etykieciarka"
-WERSJA = "1.0.0"
+WERSJA = "1.0.1"
 
 CONF_ADRES = "adres"
 CONF_PORT = "port"

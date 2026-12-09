@@ -8,7 +8,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 
-from . import rdzen
+from . import czcionki, rdzen
 from .const import (
     CONF_ADRES,
     CONF_NAZWA,
@@ -111,6 +111,7 @@ class Drukarka:
     async def async_drukuj(self, szablon: dict, kopie: int = 1, numer_start=None,
                            krok=None, zmienne: dict | None = None) -> dict:
         szablon = rdzen.normalizuj_szablon(szablon)
+        await czcionki.async_czekaj(self.hass)
         try:
             zadania = await self.hass.async_add_executor_job(
                 rdzen.zadania_wydruku, szablon, kopie, numer_start, krok, zmienne

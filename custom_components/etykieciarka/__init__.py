@@ -10,7 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.typing import ConfigType
 
-from . import rdzen
+from . import czcionki, rdzen
 from .const import DOMAIN, KATALOG_CZCIONEK, PLATFORMS, URL_KARTY, WERSJA
 from .drukarka import Drukarka
 from .magazyn import Magazyn
@@ -49,6 +49,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     await hass.async_add_executor_job(
         rdzen.ustaw_katalogi_czcionek, [hass.config.path(KATALOG_CZCIONEK)]
     )
+    czcionki.async_uruchom(hass)
 
     async_zarejestruj(hass)
     async_zarejestruj_uslugi(hass)
