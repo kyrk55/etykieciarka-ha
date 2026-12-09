@@ -1,0 +1,160 @@
+drukuj:
+  fields:
+    szablon:
+      required: true
+      selector:
+        text:
+    drukarka:
+      selector:
+        text:
+    kopie:
+      default: 1
+      selector:
+        number:
+          min: 1
+          max: 9999
+          mode: box
+    numer_start:
+      selector:
+        number:
+          min: 0
+          max: 99999999
+          mode: box
+    krok:
+      selector:
+        number:
+          min: 1
+          max: 100000
+          mode: box
+    zmienne:
+      selector:
+        object:
+
+drukuj_json:
+  fields:
+    szablon:
+      required: true
+      selector:
+        object:
+    drukarka:
+      selector:
+        text:
+    kopie:
+      default: 1
+      selector:
+        number:
+          min: 1
+          max: 9999
+          mode: box
+    numer_start:
+      selector:
+        number:
+          min: 0
+          max: 99999999
+          mode: box
+    krok:
+      selector:
+        number:
+          min: 1
+          max: 100000
+          mode: box
+    zmienne:
+      selector:
+        object:
+
+drukuj_tekst:
+  fields:
+    tekst:
+      required: true
+      selector:
+        text:
+          multiline: true
+    pismo_mm:
+      default: 4
+      selector:
+        number:
+          min: 1
+          max: 60
+          step: 0.5
+          mode: box
+    czcionka:
+      selector:
+        text:
+    wyrownanie:
+      default: do lewej
+      selector:
+        select:
+          options:
+            - do lewej
+            - wysrodkowany
+            - do prawej
+    x_mm:
+      default: 2
+      selector:
+        number:
+          min: 0
+          max: 500
+          step: 0.5
+          mode: box
+    y_mm:
+      default: 2
+      selector:
+        number:
+          min: 0
+          max: 500
+          step: 0.5
+          mode: box
+    szer_mm:
+      selector:
+        number:
+          min: 5
+          max: 250
+          step: 0.5
+          mode: box
+    wys_mm:
+      selector:
+        number:
+          min: 5
+          max: 500
+          step: 0.5
+          mode: box
+    drukarka:
+      selector:
+        text:
+    kopie:
+      default: 1
+      selector:
+        number:
+          min: 1
+          max: 9999
+          mode: box
+    numer_start:
+      selector:
+        number:
+          min: 0
+          max: 99999999
+          mode: box
+    krok:
+      selector:
+        number:
+          min: 1
+          max: 100000
+          mode: box
+    zmienne:
+      selector:
+        object:
+
+kalibruj:
+  fields:
+    drukarka:
+      selector:
+        text:
+
+importuj_z_github:
+  fields:
+    url:
+      selector:
+        text:
+    drukarka:
+      selector:
+        text:

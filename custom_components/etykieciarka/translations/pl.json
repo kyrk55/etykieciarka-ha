@@ -1,0 +1,229 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Etykieciarka",
+        "menu_options": {
+          "reczny": "Podaj adres",
+          "szukaj": "Szukaj w sieci"
+        }
+      },
+      "reczny": {
+        "title": "Drukarka",
+        "data": {
+          "adres": "Adres IP lub nazwa",
+          "port": "Port",
+          "nazwa": "Nazwa",
+          "bez_sprawdzania": "Bez sprawdzania połączenia"
+        }
+      },
+      "szukaj": {
+        "title": "Szukaj drukarek",
+        "data": {
+          "port": "Port",
+          "podsieci": "Podsieci"
+        }
+      },
+      "wybor": {
+        "title": "Znalezione urządzenia",
+        "data": {
+          "urzadzenie": "Urządzenie",
+          "po_nazwie": "Łącz po nazwie zamiast IP",
+          "nazwa": "Nazwa"
+        }
+      }
+    },
+    "error": {
+      "nie_znaleziono": "Nie znaleziono drukarki pod tym adresem lub nazwą",
+      "brak_polaczenia": "Drukarka nie odpowiada na tym porcie",
+      "nic_nie_znaleziono": "Nie znaleziono urządzeń z otwartym portem",
+      "zla_podsiec": "Błędny zapis podsieci"
+    },
+    "abort": {
+      "already_configured": "Ta drukarka jest już dodana"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ustawienia drukarki",
+        "data": {
+          "adres": "Adres IP lub nazwa",
+          "port": "Port",
+          "bez_sprawdzania": "Bez sprawdzania połączenia",
+          "szer_mm": "Szerokość etykiety",
+          "wys_mm": "Wysokość etykiety",
+          "przerwa_mm": "Przerwa",
+          "dpi": "DPI",
+          "gestosc": "Gęstość",
+          "predkosc": "Prędkość",
+          "kierunek": "Kierunek",
+          "interwal": "Odczyt statusu co (s)",
+          "github_url": "Repozytorium GitHub z szablonami",
+          "github_token": "Token GitHub"
+        }
+      }
+    },
+    "error": {
+      "nie_znaleziono": "Nie znaleziono drukarki pod tym adresem lub nazwą",
+      "brak_polaczenia": "Drukarka nie odpowiada na tym porcie",
+      "zly_github": "To nie jest adres GitHub"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Status"
+      }
+    },
+    "button": {
+      "kalibracja": {
+        "name": "Kalibracja"
+      }
+    }
+  },
+  "services": {
+    "drukuj": {
+      "name": "Drukuj szablon",
+      "description": "Drukuje zapisany szablon.",
+      "fields": {
+        "szablon": {
+          "name": "Szablon",
+          "description": "Nazwa lub identyfikator szablonu."
+        },
+        "drukarka": {
+          "name": "Drukarka",
+          "description": "Nazwa, adres lub entry_id. Puste: pierwsza."
+        },
+        "kopie": {
+          "name": "Kopie",
+          "description": "Liczba egzemplarzy."
+        },
+        "numer_start": {
+          "name": "Numer początkowy",
+          "description": "Dla pola {nr}."
+        },
+        "krok": {
+          "name": "Krok",
+          "description": "Przyrost numeru."
+        },
+        "zmienne": {
+          "name": "Zmienne",
+          "description": "Wartości pól {nazwa} w treści."
+        }
+      }
+    },
+    "drukuj_json": {
+      "name": "Drukuj szablon JSON",
+      "description": "Drukuje szablon podany wprost.",
+      "fields": {
+        "szablon": {
+          "name": "Szablon",
+          "description": "Obiekt szablonu."
+        },
+        "drukarka": {
+          "name": "Drukarka",
+          "description": "Nazwa, adres lub entry_id."
+        },
+        "kopie": {
+          "name": "Kopie",
+          "description": "Liczba egzemplarzy."
+        },
+        "numer_start": {
+          "name": "Numer początkowy",
+          "description": "Dla pola {nr}."
+        },
+        "krok": {
+          "name": "Krok",
+          "description": "Przyrost numeru."
+        },
+        "zmienne": {
+          "name": "Zmienne",
+          "description": "Wartości pól {nazwa}."
+        }
+      }
+    },
+    "drukuj_tekst": {
+      "name": "Drukuj tekst",
+      "description": "Szybka etykieta z samym tekstem.",
+      "fields": {
+        "tekst": {
+          "name": "Tekst",
+          "description": "Treść, obsługuje <b> <i> <u> <br>."
+        },
+        "pismo_mm": {
+          "name": "Pismo mm",
+          "description": "Wysokość pisma."
+        },
+        "czcionka": {
+          "name": "Czcionka",
+          "description": "Nazwa czcionki."
+        },
+        "wyrownanie": {
+          "name": "Wyrównanie",
+          "description": "do lewej, wysrodkowany, do prawej."
+        },
+        "x_mm": {
+          "name": "X mm",
+          "description": "Pozycja X."
+        },
+        "y_mm": {
+          "name": "Y mm",
+          "description": "Pozycja Y."
+        },
+        "szer_mm": {
+          "name": "Szerokość etykiety",
+          "description": "Domyślnie z opcji drukarki."
+        },
+        "wys_mm": {
+          "name": "Wysokość etykiety",
+          "description": "Domyślnie z opcji drukarki."
+        },
+        "drukarka": {
+          "name": "Drukarka",
+          "description": "Nazwa, adres lub entry_id."
+        },
+        "kopie": {
+          "name": "Kopie",
+          "description": "Liczba egzemplarzy."
+        },
+        "numer_start": {
+          "name": "Numer początkowy",
+          "description": "Dla pola {nr}."
+        },
+        "krok": {
+          "name": "Krok",
+          "description": "Przyrost numeru."
+        },
+        "zmienne": {
+          "name": "Zmienne",
+          "description": "Wartości pól {nazwa}."
+        }
+      }
+    },
+    "kalibruj": {
+      "name": "Kalibracja",
+      "description": "GAPDETECT z wymiarami z opcji drukarki.",
+      "fields": {
+        "drukarka": {
+          "name": "Drukarka",
+          "description": "Nazwa, adres lub entry_id."
+        }
+      }
+    },
+    "importuj_z_github": {
+      "name": "Importuj z GitHub",
+      "description": "Pobiera szablony JSON z repozytorium.",
+      "fields": {
+        "url": {
+          "name": "Adres",
+          "description": "Repo, katalog lub plik. Puste: z opcji drukarki."
+        },
+        "drukarka": {
+          "name": "Drukarka",
+          "description": "Której opcji GitHub użyć."
+        }
+      }
+    }
+  }
+}
