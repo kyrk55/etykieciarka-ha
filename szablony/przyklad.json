@@ -1,0 +1,60 @@
+{
+  "wersja": 1,
+  "nazwa": "Przyklad z GitHub",
+  "etykieta": {
+    "szer_mm": 57.0,
+    "wys_mm": 43.0,
+    "przerwa_mm": 2.0,
+    "dpi": 203
+  },
+  "wydruk": {
+    "gestosc": 8,
+    "predkosc": 4,
+    "kierunek": "1",
+    "nr_start": 1,
+    "nr_krok": 1
+  },
+  "elementy": [
+    {
+      "typ": "tekst",
+      "tresc": "Bad Ideas Workshop",
+      "x_mm": 3.0,
+      "y_mm": 3.0,
+      "obrot": 0,
+      "czcionka": "DejaVuSans",
+      "pismo_mm": 4.5,
+      "wyrownanie": "do lewej",
+      "odstep": 1.2
+    },
+    {
+      "typ": "linia",
+      "x_mm": 3.0,
+      "y_mm": 9.5,
+      "obrot": 0,
+      "szer_mm": 51.0,
+      "grubosc": 2
+    },
+    {
+      "typ": "tekst",
+      "tresc": "Element: {nr:04}\nData: {data}",
+      "x_mm": 3.0,
+      "y_mm": 12.0,
+      "obrot": 0,
+      "czcionka": "DejaVuSans",
+      "pismo_mm": 3.0,
+      "wyrownanie": "do lewej",
+      "odstep": 1.3
+    },
+    {
+      "typ": "kod kreskowy",
+      "tresc": "{nr:06}",
+      "x_mm": 3.0,
+      "y_mm": 24.0,
+      "obrot": 0,
+      "symbolika": "128",
+      "wys_mm": 12.0,
+      "modul": 2,
+      "czytelny": true
+    }
+  ]
+}

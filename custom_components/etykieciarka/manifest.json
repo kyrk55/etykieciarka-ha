@@ -1,0 +1,13 @@
+{
+  "domain": "etykieciarka",
+  "name": "Etykieciarka",
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": ["http", "frontend", "websocket_api"],
+  "documentation": "https://github.com/kyrk55/etykieciarka-ha",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/kyrk55/etykieciarka-ha/issues",
+  "requirements": ["qrcode>=7.4"],
+  "version": "1.0.0"
+}
